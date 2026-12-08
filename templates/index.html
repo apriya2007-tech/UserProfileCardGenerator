@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Card Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>User Profile Card Generator</h1>
+        <p>Create your personal profile card</p>
+
+        <form id="profileForm">
+            <label>Name</label>
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <label>Bio</label>
+            <textarea id="bio" placeholder="Write something about yourself" required></textarea>
+
+            <label>Image URL</label>
+            <input type="url" id="image_url" placeholder="https://example.com/image.jpg" required>
+
+            <button type="submit">Generate Profile</button>
+        </form>
+
+        <p id="message"></p>
+
+        <div id="profileCard"></div>
+    </div>
+
+    <script>
+        document.getElementById("profileForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const bio = document.getElementById("bio").value;
+            const image_url = document.getElementById("image_url").value;
+
+            const message = document.getElementById("message");
+            const profileCard = document.getElementById("profileCard");
+
+            message.textContent = "Generating profile...";
+            profileCard.replaceChildren();
+
+            try {
+                const response = await fetch("/profile", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        bio: bio,
+                        image_url: image_url
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Something went wrong");
+                }
+
+                message.textContent = result.message;
+
+                const card = document.createElement("div");
+                card.className = "profile-card";
+
+                const image = document.createElement("img");
+                image.src = result.image_url;
+                image.alt = "Profile picture";
+
+                const heading = document.createElement("h2");
+                heading.textContent = result.name;
+
+                const description = document.createElement("p");
+                description.textContent = result.bio;
+
+                card.append(image, heading, description);
+                profileCard.appendChild(card);
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+            }
+        });
+    </script>
+
+</body>
+</html>
