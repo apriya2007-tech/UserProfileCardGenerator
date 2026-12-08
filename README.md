@@ -60,12 +60,14 @@ Validation
 - Invalid requests return HTTP 400.
 - User-entered HTML is displayed safely as text.
 
-Screenshots
 
-Add screenshots of:
+## Screenshots
 
-1. Successful profile creation.
-2. Invalid input showing an error message.
+### Successful Profile Creation
+![Valid Profile](screenshots/valid-profile.png)
+
+### Invalid Input
+![Invalid Input](screenshots/invalid-input.png)
 
 Author
 
